@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>مركز شحن الألعاب | محمود قرقار</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #f5f0e8;
+      --surface: #fffaf3;
+      --primary: #1e2b3c;
+      --secondary: #b68b40;
+      --accent: #0abab5;
+      --text: #2c2416;
+      --text-secondary: #5e5544;
+      --border: #e0d5c1;
+      --shadow: 0 10px 25px -8px rgba(0,0,0,0.1);
+      --card-bg: #ffffff;
+      --hover-glow: 0 0 24px rgba(10,186,181,0.3);
+      --gold-gradient: linear-gradient(135deg, #b68b40 0%, #e5c47c 100%);
+      --radius: 22px;
+      --transition: all 0.35s ease;
+    }
+    body.dark {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --primary: #e0d5c1;
+      --secondary: #d4af37;
+      --accent: #00e5ff;
+      --text: #f0ead6;
+      --text-secondary: #b0a596;
+      --border: #3a3324;
+      --shadow: 0 10px 28px -8px rgba(0,0,0,0.7);
+      --card-bg: #242424;
+      --hover-glow: 0 0 30px rgba(0,229,255,0.4);
+    }
+    body {
+      background: var(--bg);
+      font-family: 'Cairo', sans-serif;
+      color: var(--text);
+      transition: background 0.4s, color 0.4s;
+      min-height: 100vh;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+    /* شاشة المصادقة */
+    #authScreen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      backdrop-filter: blur(10px);
+    }
+    .auth-card {
+      background: var(--card-bg);
+      padding: 40px 30px;
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+    }
+    .auth-card h2 { margin-bottom: 25px; color: var(--secondary); }
+    .form-group { margin-bottom: 18px; text-align: right; }
+    .form-group label { font-weight: 700; margin-bottom: 6px; display: block; }
+    .form-group input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 40px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+    }
+    .btn {
+      background: var(--accent);
+      border: none;
+      color: #000;
+      font-weight: bold;
+      padding: 12px 28px;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      margin: 5px;
+    }
+    .btn:hover { background: var(--secondary); color: #fff; transform: scale(1.03); }
+    .btn-block { width: 100%; margin: 10px 0; }
+    .toggle-link { color: var(--accent); cursor: pointer; font-weight: 700; margin-top: 15px; display: inline-block; }
+    .error-msg { color: #e74c3c; font-size: 0.9rem; margin-top: 5px; }
+    /* الهيدر */
+    header {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .logo-area { display: flex; align-items: center; gap: 10px; }
+    .logo-icon { font-size: 2.2rem; color: var(--secondary); }
+    .site-name {
+      font-weight: 900;
+      font-size: 1.6rem;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .developer-tag {
+      background: var(--card-bg);
+      padding: 6px 16px;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 30px;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-links a:hover, .nav-links a.active-tab {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+      box-shadow: var(--hover-glow);
+    }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .icon-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 1.2rem;
+      transition: var(--transition);
+    }
+    .icon-btn:hover { background: var(--accent); color: #000; }
+    .lang-select {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 9px 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .user-menu { display: flex; align-items: center; gap: 8px; }
+    /* الصفحات */
+    .page-section { display: none; animation: fadeIn 0.4s ease; }
+    .page-section.active-page { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    section { margin: 30px 0; }
+    .section-title {
+      font-size: 2rem; font-weight: 900; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+      color: var(--primary); border-bottom: 2px solid var(--secondary); padding-bottom: 8px;
+    }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+    .game-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .game-card:hover { transform: translateY(-5px); box-shadow: var(--hover-glow); }
+    .game-card .emoji-big { font-size: 2.4rem; }
+    .price-row { display: flex; justify-content: space-between; margin: 10px 0; font-weight: 700; }
+    .price-egp { color: var(--secondary); font-size: 1.2rem; }
+    .price-usd { color: var(--accent); font-size: 0.9rem; }
+    .slider-group { margin: 12px 0; background: var(--bg); padding: 10px 15px; border-radius: 12px; }
+    .slider-group label { font-weight: 700; display: block; margin-bottom: 4px; }
+    .slider-group input[type=range] { width: 100%; accent-color: var(--accent); }
+    .slider-value { font-weight: 700; color: var(--accent); }
+    .payment-icons { display: flex; gap: 10px; font-size: 1.4rem; color: var(--text-secondary); }
+    .random-points { font-weight: bold; color: var(--accent); margin-top: 8px; }
+    .whatsapp-float {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #25d366; color: white; border-radius: 60px;
+      padding: 12px 22px; display: flex; align-items: center; gap: 8px;
+      font-weight: bold; box-shadow: 0 8px 20px rgba(37,211,102,0.4);
+      z-index: 200; text-decoration: none;
+    }
+    .search-box { display: flex; gap: 10px; flex-wrap: wrap; }
+    .search-box input { flex: 1; padding: 12px 18px; border-radius: 30px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+    @media (max-width: 768px) {
+      .header-inner { flex-direction: column; }
+      .nav-links { justify-content: center; }
+      .section-title { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول / إنشاء حساب -->
+  <div id="authScreen">
+    <div class="auth-card">
+      <i class="fas fa-gamepad logo-icon" style="font-size: 3rem; color: var(--secondary);"></i>
+      <h2 id="authTitle">تسجيل الدخول</h2>
+      <div id="loginForm">
+        <div class="form-group"><label>اسم المستخدم</label><input type="text" id="loginUsername" placeholder="أدخل اسم المستخدم"></div>
+        <div class="form-group"><label>كلمة المرور</label><input type="password" id="loginPassword" placeholder="كلمة المرور"></div>
+        <div id="loginError" class="error-msg"></div>
+        <button class="btn btn-block" onclick="login()"><i class="fas fa-sign-in-alt"></i> دخول</button>
+        <span class="toggle-link" onclick="toggleAuthMode('register')">ليس لديك حساب؟ إنشاء حساب جديد</span>
+      </div>
+      <div id="registerForm" style="display: none;">
+        <div class="form-group"><label>اسم المستخدم</label><input type="text" id="regUsername" placeholder="اختر اسم مستخدم"></div>
+        <div class="form-group"><label>كلمة المرور</label><input type="password" id="regPassword" placeholder="كلمة المرور"></div>
+        <div id="regError" class="error-msg"></div>
+        <button class="btn btn-block" onclick="register()"><i class="fas fa-user-plus"></i> إنشاء حساب</button>
+        <span class="toggle-link" onclick="toggleAuthMode('login')">لديك حساب بالفعل؟ تسجيل الدخول</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- التطبيق الرئيسي (يختفي حتى تسجيل الدخول) -->
+  <div id="appMain" style="display: none;">
+    <header>
+      <div class="container header-inner">
+        <div class="logo-area">
+          <i class="fas fa-gamepad logo-icon"></i>
+          <span class="site-name">مركز شحن الألعاب</span>
+        </div>
+        <div class="developer-tag"><i class="fas fa-code"></i> محمود قرقار</div>
+        <div class="nav-links" id="mainNav">
+          <a data-page="minecraft" class="active-tab">⛏️ ماين كرافت</a>
+          <a data-page="freefire">🔥 فري فاير</a>
+          <a data-page="pubg">🎯 ببجي</a>
+          <a data-page="ludoking">🎲 Ludo</a>
+          <a data-page="codmobile">💣 CoD</a>
+          <a data-page="roblox">🧱 Roblox</a>
+          <a data-page="mlbb">⚔️ MLBB</a>
+          <a data-page="armedheist">💰 Heist</a>
+          <a data-page="mods">🔍 مودات</a>
+        </div>
+        <div class="controls">
+          <button id="darkModeToggle" class="icon-btn"><i class="fas fa-moon"></i></button>
+          <select id="languageSelect" class="lang-select">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="ru">Русский</option>
+            <option value="zh">中文</option>
+            <option value="hi">हिन्दी</option>
+            <option value="pt">Português</option>
+            <option value="ja">日本語</option>
+          </select>
+          <div class="user-menu">
+            <span id="currentUserDisplay" style="font-weight: 700; margin: 0 8px;"></span>
+            <button class="icon-btn" onclick="logout()" title="تسجيل الخروج"><i class="fas fa-sign-out-alt"></i></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" id="mainContainer">
+      <!-- صفحات الألعاب -->
+      <div class="page-section active-page" id="page-minecraft">
+        <section><h2 class="section-title"><i class="fas fa-cube"></i> ماين كرافت (بيدروك) - كوينز</h2>
+        <div class="cards-grid">
+          <div class="game-card"><span class="emoji-big">💎⛏️</span><h3>100 كوينز</h3><div class="price-row"><span class="price-egp">200 جنيه</span><span class="price-usd">100$</span></div><div class="payment-icons"><i class="fas fa-wallet"></i> <i class="fas fa-sim-card"></i></div><div class="slider-group"><label>الكمية</label><input type="range" min="1" max="100" value="50" class="gem-slider"><span class="slider-value">50 كوينز</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شحن</button></div>
+          <div class="game-card"><span class="emoji-big">💎✨</span><h3>1000 كوينز</h3><div class="price-row"><span class="price-egp">1000 جنيه</span><span class="price-usd">500$</span></div><div class="payment-icons"><i class="fas fa-wallet"></i> <i class="fas fa-sim-card"></i></div><div class="slider-group"><label>الكمية</label><input type="range" min="100" max="1000" value="500" class="gem-slider"><span class="slider-value">500 كوينز</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شحن</button></div>
+        </div></section>
+      </div>
+      <div class="page-section" id="page-freefire">
+        <section><h2 class="section-title"><i class="fas fa-fire"></i> فري فاير</h2>
+        <div class="cards-grid">
+          <div class="game-card"><span class="emoji-big">🔥</span><h3>25 - 50</h3><div class="price-row"><span class="price-egp">EGP 25</span><span class="price-usd">50</span></div><div class="slider-group"><label>ماسات</label><input type="range" min="25" max="50" value="35" class="gem-slider"><span class="slider-value">35</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شراء</button></div>
+          <div class="game-card"><span class="emoji-big">🔥</span><h3>50 - 100</h3><div class="price-row"><span class="price-egp">EGP 50</span><span class="price-usd">100</span></div><div class="slider-group"><label>ماسات</label><input type="range" min="50" max="100" value="75" class="gem-slider"><span class="slider-value">75</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شراء</button></div>
+          <div class="game-card"><span class="emoji-big">🔥</span><h3>100 - 210</h3><div class="price-row"><span class="price-egp">EGP 100</span><span class="price-usd">210</span></div><div class="slider-group"><label>ماسات</label><input type="range" min="100" max="210" value="150" class="gem-slider"><span class="slider-value">150</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شراء</button></div>
+          <div class="game-card"><span class="emoji-big">🔥</span><h3>250 - 520</h3><div class="price-row"><span class="price-egp">EGP 250</span><span class="price-usd">520</span></div><div class="slider-group"><label>ماسات</label><input type="range" min="250" max="520" value="380" class="gem-slider"><span class="slider-value">380</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شراء</button></div>
+          <div class="game-card"><span class="emoji-big">🔥</span><h3>500 - 1,060</h3><div class="price-row"><span class="price-egp">EGP 500</span><span class="price-usd">1,060</span></div><div class="slider-group"><label>ماسات</label><input type="range" min="500" max="1060" value="750" class="gem-slider"><span class="slider-value">750</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شراء</button></div>
+        </div></section>
+      </div>
+      <div class="page-section" id="page-pubg">
+        <section><h2 class="section-title"><i class="fas fa-crosshairs"></i> ببجي موبايل</h2>
+        <div class="cards-grid">
+          <div class="game-card"><span class="emoji-big">🎯</span><h3>1000-2200</h3><div class="price-row"><span class="price-egp">EGP 1000</span><span class="price-usd">2200</span></div><div class="slider-group"><label>UC</label><input type="range" min="1000" max="2200" value="1500" class="gem-slider"><span class="slider-value">1500</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شحن</button></div>
+          <div class="game-card"><span class="emoji-big">🪖</span><h3>النخبة بلس</h3><div class="price-row"><span class="price-egp">503.99</span><span class="price-usd">539.99</span></div><div class="slider-group"><label>مستوى</label><input type="range" min="1" max="100" value="50" class="gem-slider"><span class="slider-value">50</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شراء</button></div>
+        </div></section>
+      </div>
+      <div class="page-section" id="page-ludoking">
+        <section><h2 class="section-title"><i class="fas fa-dice"></i> Ludo King</h2>
+        <div class="cards-grid">
+          <div class="game-card"><span class="emoji-big">🎲</span><h3>عملات</h3><div class="price-row"><span class="price-egp">100 جنيه</span><span class="price-usd">50$</span></div><div class="slider-group"><label>عملات</label><input type="range" min="100" max="5000" value="1000" class="gem-slider"><span class="slider-value">1000</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شحن</button></div>
+        </div></section>
+      </div>
+      <div class="page-section" id="page-codmobile">
+        <section><h2 class="section-title"><i class="fas fa-skull"></i> Call of Duty Mobile</h2>
+        <div class="cards-grid">
+          <div class="game-card"><span class="emoji-big">💣</span><h3>CP 80</h3><div class="price-row"><span class="price-egp">50 جنيه</span><span class="price-usd">25$</span></div><div class="slider-group"><label>CP</label><input type="range" min="80" max="800" value="200" class="gem-slider"><span class="slider-value">200</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شحن</button></div>
+        </div></section>
+      </div>
+      <div class="page-section" id="page-roblox">
+        <section><h2 class="section-title"><i class="fas fa-cubes"></i> Roblox</h2>
+        <div class="cards-grid">
+          <div class="game-card"><span class="emoji-big">🧱</span><h3>400 Robux</h3><div class="price-row"><span class="price-egp">150 جنيه</span><span class="price-usd">75$</span></div><div class="slider-group"><label>Robux</label><input type="range" min="400" max="4000" value="800" class="gem-slider"><span class="slider-value">800</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شحن</button></div>
+        </div></section>
+      </div>
+      <div class="page-section" id="page-mlbb">
+        <section><h2 class="section-title"><i class="fas fa-shield-haltered"></i> MLBB</h2>
+        <div class="cards-grid">
+          <div class="game-card"><span class="emoji-big">⚔️</span><h3>86 Diamonds</h3><div class="price-row"><span class="price-egp">80 جنيه</span><span class="price-usd">40$</span></div><div class="slider-group"><label>Diamonds</label><input type="range" min="86" max="860" value="200" class="gem-slider"><span class="slider-value">200</span></div><div class="random-points"></div><button class="btn"><i class="fab fa-whatsapp"></i> شحن</button></div>
+        </div></section>
+      </div>
+      <div class="page-section" id="page-armedheist">
+        <section><h2 class="section-title"><i class="fas fa-mask"></i> Armed Heist</h2>
+        <div class="cards-grid">
+          <div class="game-card"><span class="emoji-big">💰</span><h3>نقود</h3><div class="price-row"><span class="price-egp">120 جنيه</span><span class="price-usd">60$</
